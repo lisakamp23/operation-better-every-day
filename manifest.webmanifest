@@ -1,0 +1,9 @@
+{
+  "name": "Operation Better Every Day",
+  "short_name": "Better Every Day",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fbfaf5",
+  "theme_color": "#263e32",
+  "description": "Your personal fitness, meal planning and habit dashboard."
+}

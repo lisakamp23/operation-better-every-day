@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#263e32">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Better Every Day">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Operation Better Every Day</title>
+<style>
+:root{--forest:#263e32;--sage:#dce8dc;--sage2:#eef4ed;--yellow:#f7d85c;--ink:#24352b;--muted:#68766d;--paper:#fbfaf5;--white:#fff;--line:#e5e9e1;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+header{background:var(--forest);color:white;padding:calc(18px + env(safe-area-inset-top)) 18px 22px;border-radius:0 0 26px 26px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:12px;letter-spacing:2px;color:var(--yellow);font-weight:800}.duck{font-size:27px}
+h1{font-size:27px;line-height:1.12;margin:14px 0 5px}header p{margin:0;color:#dce8dc;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:20px}.stat{background:#ffffff14;border:1px solid #ffffff20;border-radius:14px;padding:10px}.stat b{display:block;color:var(--yellow);font-size:21px}.stat span{font-size:10px;color:#e5eee6;letter-spacing:.7px}
+main{max-width:760px;margin:auto;padding:17px 15px}.section{display:none}.section.active{display:block}.heading{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 13px}.heading h2{font-size:20px;margin:0}.sub{color:var(--muted);font-size:12px}
+.card{background:white;border:1px solid var(--line);border-radius:var(--radius);padding:15px;margin:11px 0;box-shadow:0 3px 12px #253d3010}.card h3{margin:0 0 7px;font-size:16px}.eyebrow{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:750}
+.task{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #edf0eb}.task:last-child{border:0}.task input{width:21px;height:21px;accent-color:#43865d;flex:none;margin:1px 0}.task label{flex:1}.task.done label{text-decoration:line-through;color:#879188}
+.meal{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #edf0eb}.meal:last-child{border:0}.meal .emoji{height:58px;border-radius:13px;background:var(--sage2);display:grid;place-items:center;font-size:26px}.meal b{display:block;font-size:14px}.meal small{color:var(--muted)}
+button,.btn{border:0;border-radius:12px;background:var(--forest);color:white;padding:11px 14px;font-weight:700;font-size:13px;cursor:pointer}.btn.secondary,button.secondary{background:var(--sage2);color:var(--forest);border:1px solid var(--line)}button:disabled{opacity:.45}
+nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 5px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -5px 20px #233b3010}
+nav button{background:transparent;color:var(--muted);padding:7px 2px;font-size:10px;border-radius:10px}nav button span{display:block;font-size:19px;margin-bottom:2px}nav button.active{background:var(--sage2);color:var(--forest)}
+.progress{height:8px;background:#edf1eb;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:#4b9466;width:0}
+input[type=email],input[type=password],input[type=text],textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:white;font:inherit;margin:6px 0 10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pill{font-size:11px;padding:5px 9px;background:var(--sage2);border-radius:99px;color:var(--forest);font-weight:700}
+.notice{background:#fff8d9;border:1px solid #f0e2a5;padding:12px;border-radius:13px;font-size:13px;color:#5d5125}
+.small{font-size:12px;color:var(--muted)}.exercise{padding:9px 0;border-bottom:1px solid #edf0eb}.exercise:last-child{border:0}.exercise b{display:block}.exercise small{color:var(--muted)}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--forest);color:white;padding:10px 15px;border-radius:99px;font-size:12px;display:none;z-index:10}
+@media(min-width:700px){header{padding-left:max(24px,calc((100% - 720px)/2));padding-right:max(24px,calc((100% - 720px)/2))}.stats{max-width:720px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="brand">OPERATION · BETTER EVERY DAY</div><div class="duck" aria-label="Stanley the duck">🐥</div></div>
+ <h1 id="greeting">Your day, made simpler.</h1><p id="dateLine">Small steps. Better days.</p>
+ <div class="stats">
+  <div class="stat"><b id="taskStat">0/8</b><span>DAILY HABITS</span></div>
+  <div class="stat"><b id="workoutStat">35 min</b><span>TODAY'S PLAN</span></div>
+  <div class="stat"><b>4</b><span>MEALS + SNACKS</span></div>
+ </div>
+</header>
+<main>
+<section id="home" class="section active">
+ <div class="heading"><h2>Today's checklist</h2><span class="pill" id="dayPill">WEEK 01</span></div>
+ <div class="card"><div class="row" style="justify-content:space-between"><b>Daily progress</b><span class="small" id="progressText">0% complete</span></div><div class="progress" style="margin:10px 0 5px"><i id="progressBar"></i></div><div id="dailyTasks"></div></div>
+ <div class="heading"><h2>Today's meals</h2><span class="sub">No food logging. Just a plan.</span></div>
+ <div class="card" id="todayMeals"></div>
+ <div class="card"><div class="eyebrow">A note from Nate</div><p style="margin:7px 0 0">You don't have to do everything perfectly. Just make the next helpful choice. Stanley is watching the snacks. 🐥</p></div>
+</section>
+<section id="meals" class="section">
+ <div class="heading"><h2>Weekly meal plan</h2><span class="pill">7 DAYS</span></div>
+ <div class="notice">Use the portions that satisfy you. This is a flexible guide, not a food limit. Dairy-free swaps are available where useful.</div>
+ <div id="weeklyMeals"></div>
+</section>
+<section id="workouts" class="section">
+ <div class="heading"><h2>Workout center</h2><span class="pill">4 TRAINING DAYS</span></div>
+ <div class="notice">Start gently, use comfortable ranges of motion and stop any movement that causes pain. Knee-friendly substitutions are encouraged.</div>
+ <div id="workoutList"></div>
+</section>
+<section id="groceries" class="section">
+ <div class="heading"><h2>Grocery list</h2><span class="sub">Tap as you shop</span></div>
+ <div class="card" id="groceryList"></div>
+</section>
+<section id="checkin" class="section">
+ <div class="heading"><h2>Weekly check-in</h2><span class="pill">NO CALORIE COUNTING</span></div>
+ <div class="card">
+  <label class="eyebrow" for="energy">How was your energy?</label><select id="energy"><option value="">Choose…</option><option>1 – Exhausted</option><option>2 – Low</option><option>3 – Okay</option><option>4 – Good</option><option>5 – Fantastic</option></select>
+  <label class="eyebrow" for="hunger">How was your hunger?</label><select id="hunger"><option value="">Choose…</option><option>1 – Hungry all the time</option><option>2 – Often hungry</option><option>3 – Generally satisfied</option><option>4 – Comfortably full</option><option>5 – Frequently too full</option></select>
+  <label class="eyebrow" for="notes">Notes for Nate</label><textarea id="notes" rows="4" placeholder="What worked? What didn't? Favorite meals?"></textarea>
+  <button id="saveCheckin">Save check-in</button>
+  <p class="small" id="checkinStatus"></p>
+ </div>
+ <div class="card">
+  <div class="eyebrow">Account & sync</div>
+  <p class="small">Sign in with the same email on your iPhone and computer to sync checklists and check-ins through your free Supabase project.</p>
+  <div id="authArea">
+   <input id="email" type="email" placeholder="Email address" autocomplete="email">
+   <button id="signIn">Send sign-in link</button>
+   <button class="secondary" id="signOut" style="display:none">Sign out</button>
+   <p class="small" id="authStatus">Not connected to cloud sync yet. You can use the app locally while setting up sync.</p>
+  </div>
+ </div>
+</section>
+</main>
+<nav>
+ <button class="active" data-tab="home"><span>☀️</span>Today</button>
+ <button data-tab="meals"><span>🥑</span>Meals</button>
+ <button data-tab="workouts"><span>🏋️</span>Workouts</button>
+ <button data-tab="groceries"><span>🛒</span>Groceries</button>
+ <button data-tab="checkin"><span>💛</span>Check-in</button>
+</nav>
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const CONFIG={supabaseUrl:"",supabaseAnonKey:""};
+const meals=[
+["Monday","Egg muffins, whole-grain toast & berries","Apple + almond butter","Chicken fajita rice bowl","Air-popped popcorn","Ground beef taco salad"],
+["Tuesday","Overnight oats with banana & almond butter","Hard-boiled egg + grapes","Leftover chicken fajita bowl","Almonds + orange","Sheet-pan chicken, baby potatoes & green beans"],
+["Wednesday","Scrambled eggs + avocado toast","Banana + almond butter","Chicken & avocado wrap","Popcorn + nuts","Ground beef taco skillet with rice & beans"],
+["Thursday","Strawberry overnight oats","Apple + almonds","Leftover taco skillet bowl","Carrots + guacamole","Lean beef meatballs, marinara, whole-grain pasta & broccoli"],
+["Friday","Egg & spinach breakfast wrap","Banana + almond butter","Meatballs & pasta leftovers","Popcorn + orange","Steak fajita bowl with rice & avocado"],
+["Saturday","Banana cinnamon oatmeal + walnuts","Hard-boiled egg + fruit","Steak fajita wrap","Apple + almond butter","Cheeseburger-style bowl with roasted potatoes"],
+["Sunday","Vegetable omelet + whole-grain toast","Fruit + almonds","Leftover burger bowl","Popcorn or banana + almond butter","Roasted chicken, sweet potato & broccoli"]
+];
+const workouts=[
+["Monday · Lower body + core","35 min",["Glute bridges · 3 × 12","Dumbbell Romanian deadlifts · 3 × 10","Chair sit-to-stand · 2 × 10","Band side steps · 2 × 10 each way","Dead bugs · 3 × 10","Bird dogs · 2 × 10"]],
+["Wednesday · Upper body + core","35 min",["Dumbbell rows · 3 × 12","Seated shoulder press · 2 × 10","Bicep curls · 3 × 12","Tricep extensions · 2 × 12","Wall or counter push-ups · 2 × 10","Standing band Pallof press · 2 × 10 each side"]],
+["Friday · Full body","35–40 min",["Kettlebell deadlifts · 3 × 12","Dumbbell chest press · 3 × 10","Supported chair sit-to-stand · 2 × 10","Dumbbell rows · 2 × 12","Glute bridges · 2 × 12","Counter plank · 3 × 20 sec"]],
+["Saturday · Low-impact conditioning","30–35 min",["March in place · 60 sec","Standing punches · 60 sec","Side steps · 60 sec","Standing knee raises · 60 sec","Standing torso rotations · 60 sec","Rest · 60 sec; repeat 3 rounds"]]
+];
+const groceries={
+"Protein":["Chicken breast – 2–2.5 lb","Lean ground beef – 2 lb","Steak – 8–10 oz","Eggs – 18","Almond butter","Almonds or walnuts"],
+"Produce":["Spinach","Bell peppers – 5","Onions – 3","Avocados – 3","Broccoli – 2 heads","Green beans – 1 bag","Lettuce or salad greens","Tomatoes","Carrots","Apples – 4","Bananas – 5","Berries – 1 container","Grapes or oranges","Sweet potatoes – 2","Baby potatoes – 1 bag"],
+"Grains & pantry":["Old-fashioned oats","Brown rice","Whole-grain bread","Whole-wheat tortillas","Whole-grain pasta","Black beans – 2 cans","Corn – 1 can","Marinara sauce","Salsa","Popcorn","Chia seeds"],
+"Flavor & extras":["Garlic","Taco seasoning","Fajita seasoning","Cinnamon","Pickles","Guacamole","Burger sauce ingredients","Olive oil","Salt and pepper","Unsweetened almond milk"]
+};
+const tasks=["Drink water regularly","Eat planned breakfast","Complete today's movement","Eat planned lunch","Take an intentional walk or movement break","Eat planned dinner","Prepare something for tomorrow","Wind down for bed"];
+const dayIndex=(new Date().getDay()+6)%7, today=meals[dayIndex];
+const dateKey=new Date().toISOString().slice(0,10);
+let state=JSON.parse(localStorage.getItem("obd-state")||"{}");
+let supa=null,user=null;
+function saveLocal(){localStorage.setItem("obd-state",JSON.stringify(state));renderProgress();if(user&&supa)syncState();}
+function toast(t){let e=document.getElementById("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2100)}
+function checkedSet(){return state.tasks?.[dateKey]||[]}
+function renderProgress(){let n=checkedSet().length,p=Math.round(n/tasks.length*100);document.getElementById("taskStat").textContent=n+"/"+tasks.length;document.getElementById("progressText").textContent=p+"% complete";document.getElementById("progressBar").style.width=p+"%"}
+function renderTasks(){let c=checkedSet();document.getElementById("dailyTasks").innerHTML=tasks.map((t,i)=>`<div class="task ${c.includes(i)?"done":""}"><input type="checkbox" id="t${i}" ${c.includes(i)?"checked":""}><label for="t${i}">${t}</label></div>`).join("");tasks.forEach((_,i)=>document.getElementById("t"+i).addEventListener("change",e=>{let a=checkedSet();state.tasks={...state.tasks,[dateKey]:e.target.checked?[...a,i]:a.filter(x=>x!==i)};saveLocal()}))}
+function renderMeals(){document.getElementById("todayMeals").innerHTML=[["Breakfast",today[1],"🍳"],["Snack 1",today[2],"🍎"],["Lunch",today[3],"🥗"],["Snack 2",today[4],"🥜"],["Dinner",today[5],"🍽️"]].map(m=>`<div class="meal"><div class="emoji">${m[2]}</div><div><b>${m[0]}</b><small>${m[1]}</small></div></div>`).join("");document.getElementById("weeklyMeals").innerHTML=meals.map(d=>`<div class="card"><div class="eyebrow">${d[0]}</div>${["Breakfast","Snack 1","Lunch","Snack 2","Dinner"].map((n,i)=>`<div class="meal"><div class="emoji">${["🍳","🍎","🥗","🥜","🍽️"][i]}</div><div><b>${n}</b><small>${d[i+1]}</small></div></div>`).join("")}</div>`).join("")}
+function renderWorkouts(){document.getElementById("workoutList").innerHTML=workouts.map(w=>`<div class="card"><div class="row" style="justify-content:space-between"><h3>${w[0]}</h3><span class="pill">${w[1]}</span></div><div class="small">Warm up 5 minutes · Rest 45–75 seconds between sets</div>${w[2].map(x=>`<div class="exercise"><b>${x}</b></div>`).join("")}</div>`).join("")}
+function renderGroceries(){let g=state.groceries||[];document.getElementById("groceryList").innerHTML=Object.entries(groceries).map(([cat,items])=>`<h3>${cat}</h3>${items.map((x,i)=>{let id=cat+"-"+i;return `<div class="task ${g.includes(id)?"done":""}"><input type="checkbox" id="g${Object.keys(groceries).indexOf(cat)}-${i}" data-g="${id}" ${g.includes(id)?"checked":""}><label for="g${Object.keys(groceries).indexOf(cat)}-${i}">${x}</label></div>`}).join("")}`).join("");document.querySelectorAll("[data-g]").forEach(e=>e.addEventListener("change",()=>{let id=e.dataset.g,a=state.groceries||[];state.groceries=e.checked?[...a,id]:a.filter(x=>x!==id);saveLocal()}))}
+function switchTab(id){document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
+document.getElementById("saveCheckin").onclick=()=>{state.checkin={energy:energy.value,hunger:hunger.value,notes:notes.value,at:new Date().toISOString()};saveLocal();document.getElementById("checkinStatus").textContent="Saved on this device"+(user?" and syncing":" (local only)");toast("Check-in saved")};
+async function setupCloud(){if(!CONFIG.supabaseUrl||!CONFIG.supabaseAnonKey){document.getElementById("authStatus").textContent="Cloud sync needs your own free Supabase project. The app works locally in the meantime.";return} supa=window.supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseAnonKey);const {data}=await supa.auth.getSession();user=data.session?.user||null;updateAuth();supa.auth.onAuthStateChange(async(_e,s)=>{user=s?.user||null;updateAuth();if(user)await loadCloud()});}
+function updateAuth(){document.getElementById("signOut").style.display=user?"inline-block":"none";document.getElementById("signIn").style.display=user?"none":"inline-block";document.getElementById("email").style.display=user?"none":"block";document.getElementById("authStatus").textContent=user?"Signed in as "+user.email+". Cloud sync is enabled.":"Not signed in. Use the same email on each device."}
+document.getElementById("signIn").onclick=async()=>{if(!supa){toast("Cloud sync setup is not complete yet");return}let em=document.getElementById("email").value;if(!em){toast("Enter your email first");return}let {error}=await supa.auth.signInWithOtp({email:em});document.getElementById("authStatus").textContent=error?error.message:"Check your email for your secure sign-in link."};
+document.getElementById("signOut").onclick=async()=>{await supa.auth.signOut();toast("Signed out")};
+async function syncState(){if(!supa||!user)return;let {error}=await supa.from("user_state").upsert({user_id:user.id,state:state,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(error)console.error(error)}
+async function loadCloud(){if(!supa||!user)return;let {data,error}=await supa.from("user_state").select("state").eq("user_id",user.id).maybeSingle();if(error){console.error(error);return}if(data?.state){state=data.state;localStorage.setItem("obd-state",JSON.stringify(state));renderTasks();renderProgress();renderGroceries();toast("Your progress synced") }else syncState()}
+document.getElementById("greeting").textContent=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][dayIndex]+", let's make today count.";
+document.getElementById("dateLine").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})+" · Small steps. Better days.";
+document.getElementById("workoutStat").textContent=({0:"35 min",2:"35 min",4:"40 min",5:"35 min"})[dayIndex]||"Recovery";
+renderTasks();renderProgress();renderMeals();renderWorkouts();renderGroceries();setupCloud();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(console.error);
+</script>
+</body></html>
