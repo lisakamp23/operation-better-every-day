@@ -187,24 +187,72 @@ async function syncState(){
     toast("Cloud save failed: "+error.message);
   }
 }
+function mergeStates(localState={},cloudState={}){
+  const merged={...cloudState,...localState};
+
+  const dates=new Set([
+    ...Object.keys(cloudState.tasks||{}),
+    ...Object.keys(localState.tasks||{})
+  ]);
+
+  merged.tasks={};
+  dates.forEach(date=>{
+    merged.tasks[date]=[
+      ...new Set([
+        ...(cloudState.tasks?.[date]||[]),
+        ...(localState.tasks?.[date]||[])
+      ])
+    ];
+  });
+
+  merged.groceries=[
+    ...new Set([
+      ...(cloudState.groceries||[]),
+      ...(localState.groceries||[])
+    ])
+  ];
+
+  const localCheckin=localState.checkin;
+  const cloudCheckin=cloudState.checkin;
+
+  if(localCheckin&&cloudCheckin){
+    merged.checkin=new Date(localCheckin.at||0)>=new Date(cloudCheckin.at||0)
+      ? localCheckin
+      : cloudCheckin;
+  }else{
+    merged.checkin=localCheckin||cloudCheckin;
+  }
+
+  return merged;
+}
+
 async function loadCloud(){
   if(!supa||!user)return;
-  let {data,error}=await supa.from("user_state").select("state").eq("user_id",user.id).maybeSingle();
+
+  const localState=JSON.parse(localStorage.getItem("obd-state")||"{}");
+
+  const {data,error}=await supa.from("user_state")
+    .select("state")
+    .eq("user_id",user.id)
+    .maybeSingle();
+
   if(error){
     console.error("Cloud load failed:",error);
     toast("Cloud load failed: "+error.message);
     return;
   }
-  if(data?.state){
-    state=data.state;
-    localStorage.setItem("obd-state",JSON.stringify(state));
-    renderTasks();
-    renderProgress();
-    renderGroceries();
-    toast("Your progress synced");
-  }else{
-    await syncState();
-  }
+
+  const cloudState=data?.state||{};
+
+  state=mergeStates(localState,cloudState);
+  localStorage.setItem("obd-state",JSON.stringify(state));
+
+  renderTasks();
+  renderProgress();
+  renderGroceries();
+
+  await syncState();
+  toast("Your progress synced");
 }
  
  document.getElementById("greeting").textContent=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][dayIndex]+", let's make today count.";
