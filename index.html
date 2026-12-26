@@ -140,7 +140,7 @@ document.getElementById("signIn").onclick=async()=>{if(!supa){toast("Cloud sync 
   email: em,
   options: {
     emailRedirectTo: "https://lisakamp23.github.io/operation-better-every-day/"
-  })
+ });
 });document.getElementById("authStatus").textContent=error?error.message:"Check your email for your secure sign-in link."};
 document.getElementById("signOut").onclick=async()=>{await supa.auth.signOut();toast("Signed out")};
 async function syncState(){if(!supa||!user)return;let {error}=await supa.from("user_state").upsert({user_id:user.id,state:state,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(error)console.error(error)}
