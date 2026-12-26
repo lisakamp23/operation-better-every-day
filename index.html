@@ -120,7 +120,7 @@ const groceries={
 };
 const tasks=["Drink water regularly","Eat planned breakfast","Complete today's movement","Eat planned lunch","Take an intentional walk or movement break","Eat planned dinner","Prepare something for tomorrow","Wind down for bed"];
 const dayIndex=(new Date().getDay()+6)%7, today=meals[dayIndex];
-const dateKey=new Date().toISOString().slice(0,10);
+const dateKey=new Date().getFullYear()+"-"+String(new Date().getMonth()+1).padStart(2,"0")+"-"+String(new Date().getDate()).padStart(2,"0");
 let state=JSON.parse(localStorage.getItem("obd-state")||"{}");
 let supa=null,user=null;
 function saveLocal(){localStorage.setItem("obd-state",JSON.stringify(state));renderProgress();if(user&&supa)syncState();}
