@@ -176,9 +176,38 @@ document.getElementById("signIn").onclick=async()=>{
   document.getElementById("authStatus").textContent=error?error.message:"Check your email for your sign-in link";
 };
 document.getElementById("signOut").onclick=async()=>{await supa.auth.signOut();toast("Signed out")};
-async function syncState(){if(!supa||!user)return;let {error}=await supa.from("user_state").upsert({user_id:user.id,state:state,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(error)console.error(error)}
-async function loadCloud(){if(!supa||!user)return;let {data,error}=await supa.from("user_state").select("state").eq("user_id",user.id).maybeSingle();if(error){console.error(error);return}if(data?.state){state=data.state;localStorage.setItem("obd-state",JSON.stringify(state));renderTasks();renderProgress();renderGroceries();toast("Your progress synced") }else syncState()}
-document.getElementById("greeting").textContent=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][dayIndex]+", let's make today count.";
+async function syncState(){
+  if(!supa||!user)return;
+  let {error}=await supa.from("user_state").upsert(
+    {user_id:user.id,state:state,updated_at:new Date().toISOString()},
+    {onConflict:"user_id"}
+  );
+  if(error){
+    console.error("Cloud save failed:",error);
+    toast("Cloud save failed: "+error.message);
+  }
+}
+async function loadCloud(){
+  if(!supa||!user)return;
+  let {data,error}=await supa.from("user_state").select("state").eq("user_id",user.id).maybeSingle();
+  if(error){
+    console.error("Cloud load failed:",error);
+    toast("Cloud load failed: "+error.message);
+    return;
+  }
+  if(data?.state){
+    state=data.state;
+    localStorage.setItem("obd-state",JSON.stringify(state));
+    renderTasks();
+    renderProgress();
+    renderGroceries();
+    toast("Your progress synced");
+  }else{
+    await syncState();
+  }
+}
+ 
+ document.getElementById("greeting").textContent=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][dayIndex]+", let's make today count.";
 document.getElementById("dateLine").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})+" · Small steps. Better days.";
 document.getElementById("workoutStat").textContent=({0:"35 min",2:"35 min",4:"40 min",5:"35 min"})[dayIndex]||"Recovery";
 renderTasks();renderProgress();renderMeals();renderWorkouts();renderGroceries();setupCloud();
