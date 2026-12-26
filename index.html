@@ -134,7 +134,32 @@ function renderGroceries(){let g=state.groceries||[];document.getElementById("gr
 function switchTab(id){document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));window.scrollTo(0,0)}
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
 document.getElementById("saveCheckin").onclick=()=>{state.checkin={energy:energy.value,hunger:hunger.value,notes:notes.value,at:new Date().toISOString()};saveLocal();document.getElementById("checkinStatus").textContent="Saved on this device"+(user?" and syncing":" (local only)");toast("Check-in saved")};
-async function setupCloud(){if(!CONFIG.supabaseUrl||!CONFIG.supabaseAnonKey){document.getElementById("authStatus").textContent="Cloud sync needs your own free Supabase project. The app works locally in the meantime.";return} supa=window.supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseAnonKey);const {data}=await supa.auth.getSession();user=data.session?.user||null;updateAuth();supa.auth.onAuthStateChange(async(_e,s)=>{user=s?.user||null;updateAuth();if(user)await loadCloud()});}
+async function setupCloud(){
+  if(!CONFIG.supabaseUrl||!CONFIG.supabaseAnonKey){
+    document.getElementById("authStatus").textContent="Cloud sync needs your own free Supabase project. The app works locally in the meantime.";
+    return;
+  }
+
+  supa=window.supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseAnonKey);
+
+  const {data,error}=await supa.auth.getSession();
+
+  if(error){
+    document.getElementById("authStatus").textContent="Couldn't check your sign-in: "+error.message;
+    return;
+  }
+
+  user=data.session?.user||null;
+  updateAuth();
+
+  if(user) await loadCloud();
+
+  supa.auth.onAuthStateChange((_e,s)=>{
+    user=s?.user||null;
+    updateAuth();
+    if(user) loadCloud();
+  });
+}
 function updateAuth(){document.getElementById("signOut").style.display=user?"inline-block":"none";document.getElementById("signIn").style.display=user?"none":"inline-block";document.getElementById("email").style.display=user?"none":"block";document.getElementById("authStatus").textContent=user?"Signed in as "+user.email+". Cloud sync is enabled.":"Not signed in. Use the same email on each device."}
 document.getElementById("signIn").onclick=async()=>{
   if(!supa){toast("Cloud link setup is not complete yet");return}
